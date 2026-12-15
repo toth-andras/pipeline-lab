@@ -31,6 +31,8 @@ jobs:
   docker:
     needs: lint-test
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -112,6 +114,9 @@ jobs:
 
       - name: Check application version
         shell: bash
+        env:
+          EXPECTED_VERSION: ${{ needs.docker.outputs.version }}
         run: |
+          test -n "$EXPECTED_VERSION"
           curl -fsS http://localhost:8000/ | tee response.json
-          grep -F -- "${GITHUB_SHA::7}" response.json
+          grep -F -- "$EXPECTED_VERSION" response.json
